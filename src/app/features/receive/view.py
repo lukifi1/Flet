@@ -16,7 +16,12 @@ from app.core.constants import (
     UI_TEXT_LIGHT,
     UI_TEXT_MUTED,
 )
-from app.core.transfer.chunker import IntegrityError, Reassembler
+from app.core.transfer.chunker import (
+    MAX_TRANSFER_SIZE,
+    IntegrityError,
+    Reassembler,
+    TransferSizeError,
+)
 from app.core.transfer.payload import PayloadError
 
 
@@ -191,7 +196,7 @@ def receive_view(page: ft.Page) -> ft.View:
                             ),
                             save_button,
                             ft.TextButton("Empfang zurücksetzen", on_click=reset),
-                            ft.Text("Technisches Limit: 50 MiB.", size=12, color=UI_TEXT_MUTED),
+                            ft.Text(f"Technisches Limit: {MAX_TRANSFER_SIZE // (1024 * 1024)} MiB.", size=12, color=UI_TEXT_MUTED),
                         ],
                         spacing=12,
                         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -207,6 +212,7 @@ def scan_view(page: ft.Page) -> ft.View:
     receiver = _get_receiver(page)
     camera_running = False
     camera_initialized = False
+    leaving = False
 
     # Let the native camera preview keep its own aspect ratio. The camera still
     # fills the fullscreen SafeArea; the scan controls remain a separate overlay.
@@ -249,18 +255,39 @@ def scan_view(page: ft.Page) -> ft.View:
                 else:
                     status.value = "Paket erkannt · Sender-Loop weiterlaufen lassen"
                 page.update()
+        except TransferSizeError:
+            raise
         except (PayloadError, IntegrityError) as exc:
             status.value = f"Scanfehler: {exc}"
             page.update()
+
+    async def leave_scan(message=None):
+        nonlocal camera_running, leaving
+        if leaving or page.route != "/receive/scan":
+            return
+        leaving = True
+        camera_running = False
+        if message is not None:
+            page.receive_status = message
+        if camera_initialized:
+            try:
+                await camera.pause_preview()
+            except Exception:
+                pass
+        if page.route == "/receive/scan":
+            await page.push_route("/receive")
 
     async def scan_loop():
         nonlocal camera_running
         nonlocal camera_initialized
         try:
             permission = await permission_handler.request(fph.Permission.CAMERA)
+            if leaving or page.route != "/receive/scan":
+                return
             if permission != fph.PermissionStatus.GRANTED:
-                status.value = "Kamerazugriff nicht erlaubt. Bitte Geräte- oder Browserberechtigung prüfen."
-                page.update()
+                await leave_scan(
+                    "Kamerazugriff verweigert. Erlaube den Zugriff in den App- oder Website-Einstellungen und starte den Scan erneut."
+                )
                 return
 
             if not camera_initialized:
@@ -284,41 +311,40 @@ def scan_view(page: ft.Page) -> ft.View:
                     pass
                 camera_initialized = True
 
+            if leaving or page.route != "/receive/scan":
+                return
             camera_running = True
             status.value = "QR-Code ruhig im Hilfsrahmen halten"
             page.update()
 
             # Keep the camera preview local and smooth. Only request occasional
             # still frames for decoding instead of streaming every frame over Wi-Fi.
-            while camera_running:
+            while camera_running and page.route == "/receive/scan":
                 image_bytes = await camera.take_picture()
                 text = await asyncio.to_thread(_decode_qr, image_bytes, qr_detector)
+                if leaving or page.route != "/receive/scan":
+                    return
                 if text:
                     accept(text)
                 if page.transfer_verified:
-                    camera_running = False
-                    try:
-                        await camera.pause_preview()
-                    except Exception:
-                        pass
-                    await page.push_route("/receive")
+                    await leave_scan()
                     return
                 await asyncio.sleep(0.05)
+        except TransferSizeError as exc:
+            page.transfer_receiver = Reassembler()
+            await leave_scan(str(exc))
         except Exception as exc:
-            status.value = f"Kamerafehler: {exc}"
-            page.update()
+            await leave_scan(f"Kamerafehler: {exc}")
         finally:
             camera_running = False
 
     async def finish_scan(_):
-        nonlocal camera_running
-        camera_running = False
-        if camera_initialized:
-            try:
-                await camera.pause_preview()
-            except Exception:
-                pass
-        await page.push_route("/receive")
+        message = None
+        if not page.transfer_verified:
+            message = "Transfer abgebrochen."
+            if receiver.received:
+                message += " Bereits empfangene Pakete bleiben erhalten. Starte den Scan erneut, um fortzufahren."
+        await leave_scan(message)
 
     guide = ft.GestureDetector(
         on_tap=focus_qr,
@@ -345,7 +371,7 @@ def scan_view(page: ft.Page) -> ft.View:
                 content=ft.IconButton(
                     icon=ft.Icons.ARROW_BACK,
                     icon_color=ft.Colors.WHITE,
-                    tooltip="Zurück",
+                    tooltip="Transfer abbrechen",
                     on_click=finish_scan,
                 ),
             ),

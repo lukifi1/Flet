@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterator
 
+from app.core.transfer.chunker import MAX_TRANSFER_SIZE, TRANSFER_SIZE_MESSAGE, TransferSizeError
 
 def android_files_dirs(package: str = "com.flet.my_app") -> list[Path]:
     """Return plausible Android app files directories, most likely first."""
@@ -52,7 +53,10 @@ def file_qr_data(item: dict[str, Any]) -> str:
     the QR contains the actual bytes as base64 rather than merely a filename.
     """
     path = Path(str(item["path"]))
-    data = path.read_bytes()
+    with path.open("rb") as file:
+        data = file.read(MAX_TRANSFER_SIZE + 1)
+    if len(data) > MAX_TRANSFER_SIZE:
+        raise TransferSizeError(TRANSFER_SIZE_MESSAGE)
     if b"\x00" not in data:
         try:
             return data.decode("utf-8-sig")

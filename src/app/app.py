@@ -75,9 +75,9 @@ def main(page: ft.Page):
                 label="Logs",
             ),
             ft.NavigationBarDestination(
-                icon=ft.Icon(ft.Icons.CAMERA_ALT_OUTLINED, color=UI_NAV_ICON_UNSELECTED),
-                selected_icon=ft.Icon(ft.Icons.CAMERA_ALT, color=UI_NAV_ICON_SELECTED),
-                label="Empfangen",
+                icon=ft.Icon(ft.Icons.SWAP_HORIZ, color=UI_NAV_ICON_UNSELECTED),
+                selected_icon=ft.Icon(ft.Icons.SWAP_HORIZ, color=UI_NAV_ICON_SELECTED),
+                label="Transfer",
             ),
         ],
     )
@@ -101,6 +101,7 @@ def main(page: ft.Page):
             "/": 0,
             "/my-codes": 1,
             "/logs": 2,
+            "/transfer": 3,
             "/receive": 3,
         }
         target_index = route_to_index.get(route, 3 if route.startswith("/receive") else 0)
@@ -117,7 +118,7 @@ def main(page: ft.Page):
             0: "/",
             1: "/my-codes",
             2: "/logs",
-            3: "/receive",
+            3: "/transfer",
         }
         target_route = index_to_route.get(nav_bar.selected_index, "/")
         if page.route != target_route:

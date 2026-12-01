@@ -31,6 +31,7 @@ from .actions import (
 )
 from .state import HomeState
 from app.core.sequence import SequencePlayer
+from app.core.transfer.chunker import MAX_TRANSFER_SIZE, TRANSFER_SIZE_MESSAGE
 
 log = get_logger(__name__)
 
@@ -160,6 +161,8 @@ def home_view(page: ft.Page):
     sequence = SequencePlayer(sequence_img, sequence_status, display_size=None)
 
     async def stop_sequence(e=None):
+        if sequence_dialog.open:
+            sequence_hint.value = "Transfer abgebrochen."
         sequence.stop(restore=True)
         sequence_dialog.open = False
         page.update()
@@ -345,9 +348,15 @@ def home_view(page: ft.Page):
         gen(page, state)
 
     async def on_play(e):
+        if sequence_dialog.open:
+            return
         text = input_field.value or ""
         if not text.strip():
             sequence_hint.value = "Enter some text first"
+            page.update()
+            return
+        if len(text.encode("utf-8")) > MAX_TRANSFER_SIZE:
+            sequence_hint.value = TRANSFER_SIZE_MESSAGE
             page.update()
             return
         sequence_hint.value = ""
@@ -358,7 +367,8 @@ def home_view(page: ft.Page):
         page.update()
         # Let the fullscreen dialog establish its layout before the first QR arrives.
         await asyncio.sleep(0.15)
-        await sequence.play(text)
+        if sequence_dialog.open and page.route == "/":
+            await sequence.play(text)
 
     def on_save(e):
         if sequence.playing:

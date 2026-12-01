@@ -14,6 +14,11 @@ from app.core.transfer.payload import (
 DEFAULT_CHUNK_SIZE = 200  # bytes per QR code before Base64
 MAX_TRANSFER_SIZE = 50 * 1024 * 1024  # Practical receiver limit: 50 MiB
 MAX_CHUNKS = 262_144  # enough for a 50 MiB transfer at the default chunk size
+TRANSFER_SIZE_MESSAGE = f"Datei zu groß. Maximum: {MAX_TRANSFER_SIZE // (1024 * 1024)} MiB."
+
+
+class TransferSizeError(PayloadError):
+    pass
 
 
 class IntegrityError(Exception):
@@ -58,9 +63,11 @@ class Reassembler:
             return False  # belongs to another transfer
 
         if isinstance(frame, MetaFrame):
+            if frame.size > MAX_TRANSFER_SIZE:
+                raise TransferSizeError(TRANSFER_SIZE_MESSAGE)
             self._validate_total(frame.total)
-            if frame.size < 0 or frame.size > MAX_TRANSFER_SIZE:
-                raise PayloadError(f"file exceeds receiver limit of {MAX_TRANSFER_SIZE} bytes")
+            if frame.size < 0:
+                raise PayloadError("invalid file size")
             if len(frame.sha256) != 64 or any(c not in "0123456789abcdef" for c in frame.sha256.lower()):
                 raise PayloadError("invalid SHA-256 in metadata")
             if self.meta is not None:
@@ -84,7 +91,7 @@ class Reassembler:
                 raise PayloadError(f"conflicting duplicate chunk {frame.index}")
             return False  # duplicate
         if self._received_size + len(frame.data) > MAX_TRANSFER_SIZE:
-            raise PayloadError(f"file exceeds receiver limit of {MAX_TRANSFER_SIZE} bytes")
+            raise TransferSizeError(TRANSFER_SIZE_MESSAGE)
         self.chunks[frame.index] = frame.data
         self._received_size += len(frame.data)
         return True

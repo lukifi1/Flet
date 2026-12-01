@@ -6,9 +6,10 @@ from app.features.log_viewer.view import log_viewer_view
 from app.features.qr_store.view import my_codes_view
 from app.features.receive.view import receive_view, scan_view
 from app.features.settings.view import about_view, imprint_view, main_appbar, privacy_view
+from app.features.transfer.view import transfer_view
 
 # Tabs of the bottom navigation; they get the gear menu in the top right.
-MAIN_ROUTES = {"/", "/my-codes", "/logs", "/receive"}
+MAIN_ROUTES = {"/", "/my-codes", "/logs", "/transfer", "/receive"}
 
 
 def build_view(page: ft.Page) -> ft.View:
@@ -20,6 +21,8 @@ def build_view(page: ft.Page) -> ft.View:
         view = my_codes_view(page)
     elif route == "/logs":
         view = log_viewer_view(page)
+    elif route == "/transfer":
+        view = transfer_view(page)
     elif route == "/receive":
         view = receive_view(page)
     elif route == "/receive/scan":
