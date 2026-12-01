@@ -55,15 +55,15 @@ def _decode_qr(encoded_image: bytes, detector: cv2.QRCodeDetector) -> str | None
 def receive_view(page: ft.Page) -> ft.View:
     receiver = _get_receiver(page)
     progress = ft.ProgressBar(value=0, width=420, color=UI_ACCENT)
-    count = ft.Text("0 Pakete empfangen", color=UI_TEXT_DARK)
+    count = ft.Text("0 packets received", color=UI_TEXT_DARK)
     status = ft.Text(
         getattr(page, "receive_status", None)
-        or "Starte den Live-Scan und richte den QR-Code im Rahmen aus.",
+        or "Start the live scan and align the QR code within the frame.",
         color=UI_TEXT_MUTED,
     )
     missing = ft.Text("", selectable=True, size=12, color=UI_TEXT_MUTED)
     save_button = ft.Button(
-        "Datei speichern",
+        "Save file",
         height=44,
         color=UI_TEXT_MUTED,
         bgcolor=UI_INPUT_BG,
@@ -73,7 +73,7 @@ def receive_view(page: ft.Page) -> ft.View:
         disabled=True,
     )
     open_button = ft.Button(
-        "In anderer App öffnen",
+        "Open in another app",
         height=44,
         color=UI_TEXT_LIGHT,
         bgcolor=UI_ACCENT,
@@ -88,13 +88,13 @@ def receive_view(page: ft.Page) -> ft.View:
 
     def refresh_progress():
         total = receiver.total or 0
-        count.value = f"{receiver.received}/{total} Pakete empfangen" if total else f"{receiver.received} Pakete empfangen"
+        count.value = f"{receiver.received}/{total} packets received" if total else f"{receiver.received} packets received"
         progress.value = receiver.received / total if total else 0
         absent = receiver.missing()
         if absent:
             sample = ", ".join(str(i) for i in absent[:30])
             suffix = " …" if len(absent) > 30 else ""
-            missing.value = f"Fehlende Chunk-Nummern (0-basiert): {sample}{suffix}"
+            missing.value = f"Missing packet numbers (starting at 0): {sample}{suffix}"
         else:
             missing.value = ""
         save_button.disabled = not page.transfer_verified
@@ -108,17 +108,17 @@ def receive_view(page: ft.Page) -> ft.View:
             return
         try:
             data = receiver.assemble()
-            filename = receiver.meta.filename.replace("\\", "/").split("/")[-1] or "empfangene-datei.bin"
+            filename = receiver.meta.filename.replace("\\", "/").split("/")[-1] or "received-file.bin"
             target = await picker.save_file(
-                dialog_title="Empfangene Datei speichern",
+                dialog_title="Save received file",
                 file_name=filename,
                 src_bytes=data,
             )
             if target:
-                status.value = f"Datei gespeichert: {target}"
+                status.value = f"File saved: {target}"
             page.update()
         except (IntegrityError, OSError) as exc:
-            status.value = f"Speichern fehlgeschlagen: {exc}"
+            status.value = f"Could not save file: {exc}"
             page.update()
 
     async def open_in_app(_):
@@ -126,7 +126,7 @@ def receive_view(page: ft.Page) -> ft.View:
             return
         try:
             data = receiver.assemble()
-            filename = receiver.meta.filename.replace("\\", "/").split("/")[-1] or "empfangene-datei.bin"
+            filename = receiver.meta.filename.replace("\\", "/").split("/")[-1] or "received-file.bin"
             mime_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
             shared_file = ft.ShareFile.from_bytes(
                 data,
@@ -135,12 +135,12 @@ def receive_view(page: ft.Page) -> ft.View:
             )
             await share.share_files(
                 [shared_file],
-                title="Datei öffnen mit",
-                text="Wähle eine App zum Öffnen der empfangenen Datei.",
+                title="Open file with",
+                text="Choose an app to open the received file.",
             )
-            status.value = "Wähle im Android-Menü Notizen oder eine andere passende App."
+            status.value = "Choose an app from the Android menu."
         except Exception as exc:
-            status.value = f"Öffnen fehlgeschlagen: {exc}"
+            status.value = f"Could not open file: {exc}"
         page.update()
 
     def reset(_):
@@ -151,11 +151,11 @@ def receive_view(page: ft.Page) -> ft.View:
         page.receive_status = None
         start_button.disabled = False
         refresh_progress()
-        status.value = "Empfang zurückgesetzt."
+        status.value = "Receiver reset."
         page.update()
 
     start_button = ft.Button(
-        "Live-Scan starten",
+        "Start live scan",
         height=44,
         color=UI_TEXT_LIGHT,
         bgcolor=UI_ACCENT,
@@ -180,8 +180,8 @@ def receive_view(page: ft.Page) -> ft.View:
                     alignment=ft.Alignment.CENTER,
                     content=ft.Column(
                         [
-                            ft.Text("Datei empfangen", size=24, weight=ft.FontWeight.W_700, color=UI_TEXT_DARK),
-                            ft.Text("FLT1 QR-Sequenz scannen und Datei zusammensetzen", size=14, color=UI_TEXT_MUTED),
+                            ft.Text("Receive file", size=24, weight=ft.FontWeight.W_700, color=UI_TEXT_DARK),
+                            ft.Text("Scan a QR sequence to reconstruct the file.", size=14, color=UI_TEXT_MUTED),
                             start_button,
                             progress,
                             count,
@@ -189,14 +189,14 @@ def receive_view(page: ft.Page) -> ft.View:
                             missing,
                             open_button,
                             ft.Text(
-                                "Öffnet die Android-App-Auswahl; Speichern ist optional.",
+                                "You can open the file in another Android app without saving it first.",
                                 size=12,
                                 color=UI_TEXT_MUTED,
                                 text_align=ft.TextAlign.CENTER,
                             ),
                             save_button,
-                            ft.TextButton("Empfang zurücksetzen", on_click=reset),
-                            ft.Text(f"Technisches Limit: {MAX_TRANSFER_SIZE // (1024 * 1024)} MiB.", size=12, color=UI_TEXT_MUTED),
+                            ft.TextButton("Reset receiver", on_click=reset),
+                            ft.Text(f"File size limit: {MAX_TRANSFER_SIZE // (1024 * 1024)} MiB.", size=12, color=UI_TEXT_MUTED),
                         ],
                         spacing=12,
                         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -221,26 +221,26 @@ def scan_view(page: ft.Page) -> ft.View:
     permission_handler = fph.PermissionHandler()
     page.services.append(permission_handler)
 
-    status = ft.Text("Kamerazugriff wird angefragt …", color=ft.Colors.WHITE, size=13)
-    count = ft.Text("0 Pakete", color=ft.Colors.WHITE, size=15, weight=ft.FontWeight.W_600)
+    status = ft.Text("Requesting camera access…", color=ft.Colors.WHITE, size=13)
+    count = ft.Text("0 packets", color=ft.Colors.WHITE, size=15, weight=ft.FontWeight.W_600)
     progress = ft.ProgressBar(value=0, width=150, color=UI_ACCENT, bgcolor="#66FFFFFF")
 
     async def focus_qr(_e=None):
         if not camera_initialized:
-            status.value = "Kamera wird noch gestartet"
+            status.value = "Starting camera…"
             page.update()
             return
         try:
             await camera.set_focus_mode(fc.FocusMode.AUTO)
             await camera.set_focus_point(ft.Offset(0.5, 0.5))
-            status.value = "Autofokus auf den QR-Code ausgelöst"
+            status.value = "Autofocus started"
         except Exception:
-            status.value = "Fokussieren wird von dieser Kamera nicht unterstützt"
+            status.value = "This camera does not support manual focus control."
         page.update()
 
     def update_progress():
         total = receiver.total or 0
-        count.value = f"{receiver.received}/{total} Pakete" if total else f"{receiver.received} Pakete"
+        count.value = f"{receiver.received}/{total} packets" if total else f"{receiver.received} packets"
         progress.value = receiver.received / total if total else 0
 
     def accept(text: str):
@@ -249,16 +249,16 @@ def scan_view(page: ft.Page) -> ft.View:
                 update_progress()
                 if receiver.is_complete:
                     receiver.assemble()
-                    status.value = f"{receiver.meta.filename} empfangen · SHA-256 geprüft"
+                    status.value = f"{receiver.meta.filename} received · SHA-256 verified"
                     page.transfer_verified = True
-                    page.receive_status = "Alle Pakete empfangen. SHA-256 stimmt; Kamera wurde beendet."
+                    page.receive_status = "All packets received. SHA-256 verified. The camera has stopped."
                 else:
-                    status.value = "Paket erkannt · Sender-Loop weiterlaufen lassen"
+                    status.value = "Packet received. Keep the QR sequence playing."
                 page.update()
         except TransferSizeError:
             raise
         except (PayloadError, IntegrityError) as exc:
-            status.value = f"Scanfehler: {exc}"
+            status.value = f"Scan error: {exc}"
             page.update()
 
     async def leave_scan(message=None):
@@ -286,14 +286,14 @@ def scan_view(page: ft.Page) -> ft.View:
                 return
             if permission != fph.PermissionStatus.GRANTED:
                 await leave_scan(
-                    "Kamerazugriff verweigert. Erlaube den Zugriff in den App- oder Website-Einstellungen und starte den Scan erneut."
+                    "Camera access denied. Allow access in the app or site settings, then start the scan again."
                 )
                 return
 
             if not camera_initialized:
                 cameras = await camera.get_available_cameras()
                 if not cameras:
-                    raise RuntimeError("Auf diesem Gerät wurde keine Kamera gefunden.")
+                    raise RuntimeError("No camera was found on this device.")
                 selected_camera = next(
                     (item for item in cameras if item.lens_direction == fc.CameraLensDirection.BACK),
                     cameras[0],
@@ -314,7 +314,7 @@ def scan_view(page: ft.Page) -> ft.View:
             if leaving or page.route != "/receive/scan":
                 return
             camera_running = True
-            status.value = "QR-Code ruhig im Hilfsrahmen halten"
+            status.value = "Hold the QR code steady within the frame."
             page.update()
 
             # Keep the camera preview local and smooth. Only request occasional
@@ -334,16 +334,16 @@ def scan_view(page: ft.Page) -> ft.View:
             page.transfer_receiver = Reassembler()
             await leave_scan(str(exc))
         except Exception as exc:
-            await leave_scan(f"Kamerafehler: {exc}")
+            await leave_scan(f"Camera error: {exc}")
         finally:
             camera_running = False
 
     async def finish_scan(_):
         message = None
         if not page.transfer_verified:
-            message = "Transfer abgebrochen."
+            message = "Transfer canceled."
             if receiver.received:
-                message += " Bereits empfangene Pakete bleiben erhalten. Starte den Scan erneut, um fortzufahren."
+                message += " Start the scan again to resume with the packets already received."
         await leave_scan(message)
 
     guide = ft.GestureDetector(
@@ -371,7 +371,7 @@ def scan_view(page: ft.Page) -> ft.View:
                 content=ft.IconButton(
                     icon=ft.Icons.ARROW_BACK,
                     icon_color=ft.Colors.WHITE,
-                    tooltip="Transfer abbrechen",
+                    tooltip="Cancel transfer",
                     on_click=finish_scan,
                 ),
             ),
@@ -379,7 +379,7 @@ def scan_view(page: ft.Page) -> ft.View:
                 left=64,
                 top=18,
                 right=12,
-                content=ft.Text("QR-Code ausrichten · Rahmen antippen zum Fokussieren", color=ft.Colors.WHITE, size=13),
+                content=ft.Text("Align the QR code and tap the frame to focus.", color=ft.Colors.WHITE, size=13),
             ),
             ft.Container(
                 right=12,

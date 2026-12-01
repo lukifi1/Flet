@@ -226,7 +226,7 @@ def settings_page(
             leading=ft.IconButton(
                 icon=ft.Icons.ARROW_BACK,
                 icon_color=UI_TEXT_DARK,
-                tooltip="Zurück",
+                tooltip="Back",
                 on_click=go_back,
             ),
             title=title,

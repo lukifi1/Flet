@@ -162,7 +162,7 @@ def home_view(page: ft.Page):
 
     async def stop_sequence(e=None):
         if sequence_dialog.open:
-            sequence_hint.value = "Transfer abgebrochen."
+            sequence_hint.value = "Transfer canceled."
         sequence.stop(restore=True)
         sequence_dialog.open = False
         page.update()
@@ -191,9 +191,9 @@ def home_view(page: ft.Page):
                 [
                     ft.Row(
                         [
-                            ft.Text("QR-Sequenz", size=18, weight=ft.FontWeight.W_600, color=UI_TEXT_DARK),
+                            ft.Text("QR sequence", size=18, weight=ft.FontWeight.W_600, color=UI_TEXT_DARK),
                             ft.Container(expand=True),
-                            ft.IconButton(icon=ft.Icons.CLOSE, tooltip="Sequenz stoppen", on_click=stop_sequence),
+                            ft.IconButton(icon=ft.Icons.CLOSE, tooltip="Stop sequence", on_click=stop_sequence),
                         ],
                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     ),
@@ -203,12 +203,12 @@ def home_view(page: ft.Page):
                     ft.Row(
                         [
                             ft.FilledButton(
-                                "Sequenz speichern",
+                                "Save sequence",
                                 icon=ft.Icons.SAVE,
                                 on_click=on_save_sequence,
                             ),
                             ft.FilledButton(
-                                "Sequenz stoppen",
+                                "Stop sequence",
                                 icon=ft.Icons.STOP,
                                 on_click=stop_sequence,
                             ),

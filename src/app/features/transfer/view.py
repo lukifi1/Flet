@@ -25,7 +25,7 @@ def transfer_view(page: ft.Page) -> ft.View:
 
     tutorial_seen = bool(page.session.store.get(TUTORIAL_SEEN_KEY))
     help_button = ft.TextButton(
-        "Anleitung anzeigen",
+        "Show instructions",
         icon=ft.Icons.HELP_OUTLINE,
         on_click=show_tutorial,
         visible=tutorial_seen,
@@ -37,11 +37,11 @@ def transfer_view(page: ft.Page) -> ft.View:
             padding=16,
             content=ft.Column(
                 [
-                    ft.Text("So funktioniert der Transfer", size=18, weight=ft.FontWeight.W_600),
-                    ft.Text("1. Senden · Teile die Datei unter Android mit QR Maker. Tippe auf Home auf „PLAY SEQUENCE“."),
-                    ft.Text("2. Empfangen · Öffne auf dem zweiten Gerät Transfer, wähle „Datei empfangen“ und starte den Live-Scan."),
-                    ft.Text("3. Speichern · Halte die Kamera auf die QR-Sequenz, bis alle Pakete empfangen sind. Speichere oder öffne dann die Datei."),
-                    ft.TextButton("Verstanden", on_click=close_tutorial),
+                    ft.Text("How to transfer a file", size=18, weight=ft.FontWeight.W_600),
+                    ft.Text("1. Send. On Android, share the file with QR Maker. On Home, tap PLAY SEQUENCE."),
+                    ft.Text("2. Receive. On the second device, open Transfer, select Receive file, and start the live scan."),
+                    ft.Text("3. Save. Point the camera at the QR sequence until all packets arrive. Then save or open the file."),
+                    ft.TextButton("Got it", on_click=close_tutorial),
                 ],
                 spacing=8,
             ),
@@ -60,10 +60,10 @@ def transfer_view(page: ft.Page) -> ft.View:
                         [
                             ft.Text("Transfer", size=24, weight=ft.FontWeight.W_700, color=UI_TEXT_DARK),
                             tutorial,
-                            ft.FilledButton("Datei empfangen", icon=ft.Icons.QR_CODE_SCANNER, on_click=open_receiver),
-                            ft.OutlinedButton("QR-Sequenz abspielen", icon=ft.Icons.PLAY_ARROW, on_click=open_sender),
+                            ft.FilledButton("Receive file", icon=ft.Icons.QR_CODE_SCANNER, on_click=open_receiver),
+                            ft.OutlinedButton("Play QR sequence", icon=ft.Icons.PLAY_ARROW, on_click=open_sender),
                             ft.Text(
-                                "Unter Android kannst du eine Datei über „Teilen“ an QR Maker übergeben.",
+                                "On Android, use the Share menu to send a file to QR Maker.",
                                 color=UI_TEXT_MUTED,
                                 text_align=ft.TextAlign.CENTER,
                             ),

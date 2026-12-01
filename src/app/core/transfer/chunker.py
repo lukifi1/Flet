@@ -14,7 +14,7 @@ from app.core.transfer.payload import (
 DEFAULT_CHUNK_SIZE = 200  # bytes per QR code before Base64
 MAX_TRANSFER_SIZE = 50 * 1024 * 1024  # Practical receiver limit: 50 MiB
 MAX_CHUNKS = 262_144  # enough for a 50 MiB transfer at the default chunk size
-TRANSFER_SIZE_MESSAGE = f"Datei zu groß. Maximum: {MAX_TRANSFER_SIZE // (1024 * 1024)} MiB."
+TRANSFER_SIZE_MESSAGE = f"File too large. Maximum size: {MAX_TRANSFER_SIZE // (1024 * 1024)} MiB."
 
 
 class TransferSizeError(PayloadError):

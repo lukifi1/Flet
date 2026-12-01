@@ -43,7 +43,7 @@ OPEN_SOURCE_LICENSES = [
     ("OpenCV (opencv-python)", "Apache-2.0"),
     ("NumPy", "BSD-3-Clause"),
     ("certifi", "MPL-2.0"),
-    ("Inter (Schrift), © The Inter Project Authors", "SIL OFL 1.1"),
+    ("Inter (font), © The Inter Project Authors", "SIL OFL 1.1"),
 ]
 
 
@@ -65,21 +65,21 @@ def settings_menu_button(page: ft.Page) -> ft.PopupMenuButton:
         icon=ft.Icons.SETTINGS_OUTLINED,
         icon_size=20,
         icon_color=UI_TEXT_DARK,
-        tooltip="Einstellungen",
+        tooltip="Settings",
         bgcolor=ft.Colors.WHITE,
         items=[
             ft.PopupMenuItem(
-                content="Datenschutzerklärung",
+                content="Privacy Policy",
                 icon=ft.Icons.PRIVACY_TIP_OUTLINED,
                 on_click=open_page("privacy"),
             ),
             ft.PopupMenuItem(
-                content="Über die App",
+                content="About",
                 icon=ft.Icons.INFO_OUTLINE,
                 on_click=open_page("about"),
             ),
             ft.PopupMenuItem(
-                content="Impressum",
+                content="Legal Notice",
                 icon=ft.Icons.GAVEL_OUTLINED,
                 on_click=open_page("imprint"),
             ),
@@ -105,62 +105,62 @@ def privacy_view(page: ft.Page) -> ft.View:
     return settings_page(
         page,
         route=SETTINGS_ROUTES["privacy"],
-        title=title_text(("DATEN", ft.FontWeight.W_700), ("SCHUTZ", ft.FontWeight.W_300)),
+        title=title_text(("PRIVACY", ft.FontWeight.W_700), ("POLICY", ft.FontWeight.W_300)),
         sections=[
             section(
-                "Grundsatz",
+                "Overview",
                 paragraph(
-                    f"{APP_NAME} hat kein Benutzerkonto, keine Werbung und keine Nutzungsanalyse. "
-                    "Es werden keine Daten an Server oder Dritte übertragen. "
-                    "Daten werden ausschließlich lokal auf deinem Gerät und nur zur Funktion der App verarbeitet."
+                    f"{APP_NAME} does not use accounts, advertising, or analytics. "
+                    "The app does not send data to servers or third parties. "
+                    "The app processes data on your device for its own features."
                 ),
             ),
             section(
-                "Gespeicherte Daten",
+                "Stored data",
                 paragraph(
-                    "Nur wenn du „SAVE“ oder „Sequenz speichern“ wählst, speichert die App den QR-Code "
-                    "(Inhalt, Typ, Bild, Kategorie, Favorit, Zeitstempel) lokal auf deinem Gerät. "
+                    "The app saves a QR code locally only when you choose SAVE or Save sequence. "
+                    "It stores the content, type, image, category, favorite status, and timestamp."
                 ),
             ),
             section(
-                "Kamera",
+                "Camera",
                 paragraph(
-                    "Die Kamera wird nur im Bereich „Empfangen“ zum Scannen von QR-Codes verwendet. "
-                    "Dafür fragt die App deine Erlaubnis an, die du jederzeit in den Geräteeinstellungen "
-                    "widerrufen kannst. Die Bilder werden nur auf dem Gerät ausgewertet, nicht gespeichert "
-                    "und nicht übertragen. Es wird kein Ton aufgenommen."
+                    "The app uses the camera only to scan QR codes under Receive file. "
+                    "The app requests camera access, which you can revoke at any time in your device settings. "
+                    "The app processes images on your device without storing or transmitting them. "
+                    "The app does not record audio."
                 ),
             ),
             section(
-                "QR-Code-Übertragung",
+                "QR code transfers",
                 paragraph(
-                    "Dateien werden als Folge von QR-Codes angezeigt und vom anderen Gerät mit der Kamera "
-                    "gescannt, nicht über das Netzwerk. "
-                    "Eine empfangene Datei wird erst gespeichert, wenn du „Datei speichern“ wählst. "
-                    "Bei „SHARE“ und „In anderer App öffnen“ gelangen die Daten an die App, die du auswählst; "
-                    "dort gilt deren Datenschutzerklärung."
+                    "The sending device displays a sequence of QR codes, and the receiving device scans them with its camera. "
+                    "The transfer does not use a network. "
+                    "The app saves a received file when you choose Save file. "
+                    "When you choose SHARE or Open in another app, the selected app receives the data. "
+                    "That app’s privacy policy applies."
                 ),
             ),
             section(
-                "Löschung",
+                "Deleting data",
                 paragraph(
-                    "Gespeicherte QR-Codes löschst du im Tab „My Codes“ einzeln über das Papierkorb-Symbol. "
-                    "Alle übrigen Daten entfernst du durch Löschen der App-Daten oder Deinstallation der App."
+                    "Use the trash icon in My Codes to delete individual saved QR codes. "
+                    "Clear the app’s data or uninstall it to remove all other data."
                 ),
             ),
             section(
-                "Kontakt und deine Rechte",
+                "Contact and your rights",
                 paragraph(
-                    "Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung "
-                    "der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei der "
-                    "zuständigen Aufsichtsbehörde. In Österreich ist das die Datenschutzbehörde:"
+                    "Under the GDPR, you have the right to access, correct, or erase your data, restrict its processing, "
+                    "request data portability, object to processing, and lodge a complaint with the relevant supervisory authority. "
+                    "In Austria, this is the Austrian Data Protection Authority."
                 ),
                 web_link("dsb.gv.at", "https://www.dsb.gv.at"),
-                paragraph("Bei Fragen erreichst du uns hier:"),
+                paragraph("Contact us with any questions."),
                 email_link(APP_CONTACT_EMAIL),
             ),
             section(
-                "Verantwortlicher",
+                "Data controller",
                 paragraph(APP_PUBLISHER_NAME),
             ),
         ],
@@ -174,23 +174,23 @@ def about_view(page: ft.Page) -> ft.View:
     return settings_page(
         page,
         route=SETTINGS_ROUTES["about"],
-        title=title_text(("ÜBER", ft.FontWeight.W_700), ("DIE APP", ft.FontWeight.W_300)),
+        title=title_text(("ABOUT", ft.FontWeight.W_700), ("THE APP", ft.FontWeight.W_300)),
         sections=[
             section(
                 APP_NAME,
                 paragraph(
-                    f"{APP_NAME} erzeugt QR-Codes aus Text, speichert sie lokal und überträgt Dateien "
-                    "als Folge von QR-Codes zwischen zwei Geräten."
+                    f"{APP_NAME} creates QR codes from text, saves them locally, and transfers files "
+                    "between two devices using a sequence of QR codes."
                 ),
                 muted(f"Version {APP_VERSION}"),
             ),
             section(
-                "Entwicklerteam",
+                "Development team",
                 *[paragraph(name) for name in DEVELOPER_TEAM],
             ),
             section(
-                "Open-Source-Lizenzen",
-                paragraph(f"{APP_NAME} verwendet folgende Open-Source-Software:"),
+                "Open-source licenses",
+                paragraph(f"{APP_NAME} uses the following open-source software."),
                 name_value_rows(OPEN_SOURCE_LICENSES),
             ),
         ],
@@ -204,21 +204,21 @@ def imprint_view(page: ft.Page) -> ft.View:
     return settings_page(
         page,
         route=SETTINGS_ROUTES["imprint"],
-        title=title_text(("IMPRESSUM", ft.FontWeight.W_700)),
+        title=title_text(("LEGAL NOTICE", ft.FontWeight.W_700)),
         sections=[
             section(
-                "Verantwortlicher / Herausgeber",
+                "Publisher",
                 paragraph(APP_PUBLISHER_NAME),
             ),
             section(
-                "Kontakt",
+                "Contact",
                 email_link(APP_CONTACT_EMAIL),
             ),
             section(
-                "Projekt",
+                "Project",
                 paragraph(
-                    f"{APP_NAME} wird im Rahmen eines Schulprojekts an der FH Technikum Wien veröffentlicht. "
-                    "Es steht kein Unternehmen dahinter und es wird kein kommerzieller Zweck verfolgt."
+                    f"{APP_NAME} is published as part of a school project at FH Technikum Wien. "
+                    "The project is noncommercial and has no company affiliation."
                 ),
             ),
         ],
